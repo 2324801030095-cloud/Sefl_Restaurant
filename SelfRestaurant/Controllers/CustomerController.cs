@@ -437,13 +437,13 @@ namespace SelfRestaurant.Controllers
 
                 // Gửi email
                 string emailBody = emailService.GetPasswordResetEmailBody(customer.Name, resetLink);
-                bool emailSent = await emailService.SendEmailAsync(
+                var delivery = await emailService.SendEmailAsync(
                     customer.Email,
                     "Đặt Lại Mật Khẩu - Self Restaurant",
                     emailBody
                 );
 
-                if (!emailSent)
+                if (!delivery.Success)
                 {
                     return Json(new
                     {
@@ -452,11 +452,17 @@ namespace SelfRestaurant.Controllers
                     });
                 }
 
-                return Json(new
+                var response = new
                 {
                     success = true,
-                    message = "Nếu email tồn tại trong hệ thống, bạn sẽ nhận được link đặt lại mật khẩu."
-                });
+                    message = delivery.UsedLocalFallback
+                        ? $"Email đã được lưu cục bộ tại {delivery.SavedFilePath}. Mở file đó để lấy link đặt lại mật khẩu."
+                        : "Nếu email tồn tại trong hệ thống, bạn sẽ nhận được link đặt lại mật khẩu.",
+                    debugResetLink = delivery.UsedLocalFallback ? resetLink : null,
+                    deliveryMode = delivery.UsedLocalFallback ? "local" : "smtp"
+                };
+
+                return Json(response);
             }
             catch (Exception ex)
             {
@@ -613,8 +619,10 @@ namespace SelfRestaurant.Controllers
                       <p><strong>Thời gian:</strong> " + DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss") + @"</p>"
                 );
 
-                if (result)
-                    return Content("✅ Email đã gửi thành công! Vui lòng kiểm tra hộp thư.");
+                if (result.Success)
+                    return Content(result.UsedLocalFallback
+                        ? $"✅ Email đã được lưu cục bộ tại: {result.SavedFilePath}"
+                        : "✅ Email đã gửi thành công! Vui lòng kiểm tra hộp thư.");
                 else
                     return Content("❌ Gửi email thất bại! Vui lòng kiểm tra cấu hình Web.config.");
             }

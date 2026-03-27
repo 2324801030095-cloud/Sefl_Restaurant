@@ -185,9 +185,9 @@ namespace SelfRestaurant.Areas.Staff.Controllers
                     Request.Url.Scheme);
 
                 string body = emailService.GetPasswordResetEmailBody(employee.Name, resetLink);
-                bool sent = await emailService.SendEmailAsync(employee.Email, "Đặt Lại Mật Khẩu Nhân Viên - Self Restaurant", body);
+                var delivery = await emailService.SendEmailAsync(employee.Email, "Đặt Lại Mật Khẩu Nhân Viên - Self Restaurant", body);
 
-                if (!sent)
+                if (!delivery.Success)
                 {
                     return Json(new { success = false, message = "Có lỗi khi gửi email. Vui lòng thử lại sau." });
                 }
@@ -195,7 +195,11 @@ namespace SelfRestaurant.Areas.Staff.Controllers
                 return Json(new
                 {
                     success = true,
-                    message = "Nếu email tồn tại trong hệ thống, bạn sẽ nhận được link đặt lại mật khẩu."
+                    message = delivery.UsedLocalFallback
+                        ? $"Email đã được lưu cục bộ tại {delivery.SavedFilePath}. Mở file đó để lấy link đặt lại mật khẩu."
+                        : "Nếu email tồn tại trong hệ thống, bạn sẽ nhận được link đặt lại mật khẩu.",
+                    debugResetLink = delivery.UsedLocalFallback ? resetLink : null,
+                    deliveryMode = delivery.UsedLocalFallback ? "local" : "smtp"
                 });
             }
             catch (Exception ex)
