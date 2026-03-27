@@ -1,0 +1,192 @@
+﻿@model IEnumerable<SelfRestaurant.DiningTables>
+@using System.Web
+@{
+    ViewBag.Title = "Quản lý bàn & mã QR";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-4">
+    <div class="row g-3">
+        <div class="col-lg-3">
+            @Html.Partial("~/Areas/Admin/Views/Shared/_AdminSidebar.cshtml")
+        </div>
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="mb-0">Quản lý bàn &amp; mã QR</h2>
+            </div>
+
+            @if (ViewBag.SuccessMessage != null)
+            {
+                <div class="alert alert-success">@ViewBag.SuccessMessage</div>
+            }
+            @if (ViewBag.ErrorMessage != null)
+            {
+                <div class="alert alert-danger">@ViewBag.ErrorMessage</div>
+            }
+
+            <form method="get" class="row g-2 mb-3">
+                <div class="col-md-4">
+                    @Html.DropDownList("branchId",
+                             (SelectList)ViewBag.Branches,
+                             "-- Tất cả chi nhánh --",
+                             new { @class = "form-select" })
+                </div>
+                <div class="col-md-4">
+                    <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Tìm theo mã QR hoặc ID bàn..." />
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-search me-1"></i>Lọc
+                    </button>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Chi nhánh</th>
+                            <th>ID Bàn</th>
+                            <th>Số ghế</th>
+                            <th>Hình QR</th>
+                            <th>Mã QR</th>
+                            <th>URL QR (khách quét)</th>
+                            <th>Trạng thái</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    Chưa có bàn nào.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var table in Model)
+                            {
+                                var isActive = table.IsActive ?? true;
+                                var qrCode = table.QRCode ?? "";
+                                var qrUrl = string.IsNullOrWhiteSpace(qrCode)
+                                    ? ""
+                                    : Url.Action("FromQr", "Menu", new { area = "", code = qrCode }, Request.Url.Scheme);
+                                var qrImgSrc = string.IsNullOrWhiteSpace(qrUrl)
+                                    ? ""
+                                    : "https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=" + HttpUtility.UrlEncode(qrUrl);
+                                <tr class="@(isActive ? "" : "table-secondary")">
+                                    <td>@(table.Branches != null ? table.Branches.Name : "-")</td>
+                                    <td>@table.TableID</td>
+                                    <td>@table.NumberOfSeats</td>
+                                    <td style="width:110px;">
+                                        @if (string.IsNullOrWhiteSpace(qrImgSrc))
+                                        {
+                                            <span class="text-muted small">Chưa có QR</span>
+                                        }
+                                        else
+                                        {
+                                            <img src="@qrImgSrc"
+                                                 alt="QR @table.TableID"
+                                                 class="border rounded bg-white"
+                                                 style="width:100px;height:100px;object-fit:contain;" />
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (string.IsNullOrWhiteSpace(qrCode))
+                                        {
+                                            <span class="text-muted small">Chưa thiết lập</span>
+                                        }
+                                        else
+                                        {
+                                            @qrCode
+                                        }
+                                    </td>
+                                    <td style="max-width:260px;">
+                                        @if (string.IsNullOrWhiteSpace(qrUrl))
+                                        {
+                                            <span class="text-muted small">Nhập mã QR để tạo link.</span>
+                                        }
+                                        else
+                                        {
+                                            <code class="small text-wrap d-block">@qrUrl</code>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (isActive)
+                                        {
+                                            <span class="badge bg-success">Đang sử dụng</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Ngưng sử dụng</span>
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="btn-group">
+                                            <a href="@Url.Action("Edit", new { id = table.TableID })" class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+                                            @if (!string.IsNullOrWhiteSpace(qrUrl))
+                                            {
+                                                <button type="button"
+                                                        class="btn btn-sm btn-outline-secondary"
+                                                        onclick="printQr('@HttpUtility.UrlEncode(qrUrl)')">
+                                                    <i class="bi bi-printer"></i>
+                                                </button>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @{
+                int page = ViewBag.Page ?? 1;
+                int totalPages = ViewBag.TotalPages ?? 1;
+            }
+
+            @if (totalPages > 1)
+            {
+                <nav class="mt-3">
+                    <ul class="pagination">
+                        <li class="page-item @(page <= 1 ? "disabled" : "")">
+                            <a class="page-link" href="@Url.Action("Index", new { page = page - 1, branchId = ViewBag.BranchId, search = ViewBag.Search })">«</a>
+                        </li>
+                        @for (int p = 1; p <= totalPages; p++)
+                        {
+                            <li class="page-item @(p == page ? "active" : "")">
+                                <a class="page-link" href="@Url.Action("Index", new { page = p, branchId = ViewBag.BranchId, search = ViewBag.Search })">@p</a>
+                            </li>
+                        }
+                        <li class="page-item @(page >= totalPages ? "disabled" : "")">
+                            <a class="page-link" href="@Url.Action("Index", new { page = page + 1, branchId = ViewBag.BranchId, search = ViewBag.Search })">»</a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
+@section scripts{
+    <script>
+        function printQr(encodedUrl) {
+            if (!encodedUrl) return;
+            var qrUrl = decodeURIComponent(encodedUrl);
+            var imgSrc = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(qrUrl);
+            var w = window.open('', '_blank', 'width=260,height=340');
+            if (!w) return;
+            w.document.write('<html><head><title>In QR</title></head><body style="text-align:center;margin:20px;font-family:sans-serif;">');
+            w.document.write('<h4 style="margin-bottom:10px;">QR Bàn</h4>');
+            w.document.write('<img src="' + imgSrc + '" style="width:200px;height:200px;object-fit:contain;border:1px solid #ccc;border-radius:8px;" />');
+            w.document.write('<div style="margin-top:10px;font-size:11px;word-break:break-all;">' + qrUrl + '</div>');
+            w.document.write('</body></html>');
+            w.document.close();
+            w.focus();
+            w.print();
+        }
+    </script>
+}

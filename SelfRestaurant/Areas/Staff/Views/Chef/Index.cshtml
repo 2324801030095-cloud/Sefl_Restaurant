@@ -1,0 +1,1486 @@
+﻿
+@model SelfRestaurant.Models.ChefDashboardViewModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Bếp";
+}
+
+@section css{
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --primary-dark: #0a58ca;
+            --primary-light: #6ea8fe;
+            --success-color: #198754;
+            --warning-color: #ffc107;
+            --info-color: #0dcaf0;
+            --danger-color: #dc3545;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .header {
+            background: white;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #dee2e6;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin: 0;
+        }
+
+        .kanban-board {
+            display: flex;
+            gap: 1.5rem;
+            overflow-x: auto;
+            padding-bottom: 1rem;
+            min-height: calc(100vh - 200px);
+        }
+
+        .kanban-column {
+            flex: 1;
+            min-width: 320px;
+            background: #f1f5f9;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .kanban-header {
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #cbd5e1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .order-card {
+            background: white;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border-left: 4px solid transparent;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+            .order-card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            }
+
+            .order-card.priority-high {
+                border-left-color: var(--danger-color);
+            }
+
+            .order-card.priority-normal {
+                border-left-color: var(--primary-color);
+            }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .table-badge {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .order-time {
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .order-items {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .order-item {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+            .order-item:last-child {
+                border-bottom: none;
+            }
+
+        .item-qty {
+            background: #e9ecef;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 0.8rem;
+            margin-right: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .item-name {
+            font-weight: 600;
+            color: #212529;
+            flex-grow: 1;
+        }
+
+        .item-note {
+            font-size: 0.8rem;
+            color: var(--danger-color);
+            font-style: italic;
+            margin-top: 0.25rem;
+            display: block;
+        }
+
+        .btn-action {
+            width: 100%;
+            margin-top: 0.75rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            padding: 0.5rem;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .dish-card {
+            background: white;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+        }
+
+            .dish-card:hover {
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            }
+
+        .dish-img {
+            height: 150px;
+            width: 100%;
+            object-fit: cover;
+            background-color: #e9ecef;
+        }
+
+        .dish-body {
+            padding: 1rem;
+        }
+
+        .dish-title {
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .dish-price {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .badge-special {
+            background: #f97316;
+            color: #fff;
+        }
+
+        .nav-pills .nav-link.active {
+            background-color: var(--primary-color);
+        }
+    </style>
+}
+
+<div class="header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+            <i class="bi bi-fire fs-2 text-danger me-3"></i>
+            <div>
+                <h1 class="header-title">Bếp & Chế Biến</h1>
+                <div class="text-muted small">
+                    @ViewBag.BranchName - Nhân viên bếp: @ViewBag.EmployeeName
+                </div>
+            </div>
+        </div>
+        <div class="d-flex gap-3">
+            <ul class="nav nav-pills" id="chefTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="orders-tab" data-bs-toggle="tab" data-bs-target="#orders" type="button" role="tab">
+                        <i class="bi bi-kanban me-2"></i>Đơn Hàng
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="menu-tab" data-bs-toggle="tab" data-bs-target="#menu" type="button" role="tab">
+                        <i class="bi bi-journal-text me-2"></i>Thực Đơn
+                    </button>
+                </li>
+            </ul>
+            <div class="vr"></div>
+            <button class="btn btn-outline-info me-2" type="button" onclick="openIngredientStockModal()">
+                <i class="bi bi-box-seam me-1"></i>Kho nguyên liệu
+            </button>
+            <a href="@Url.Action("History", "Chef", new { area = "Staff" })"
+               class="btn btn-outline-primary">
+                <i class="bi bi-clock-history me-1"></i>Lịch sử &amp; Tài khoản
+            </a>
+            <button class="btn btn-outline-danger" onclick="handleLogout()">
+                <i class="bi bi-box-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid px-4">
+    <div class="tab-content" id="chefTabContent">
+        <!-- Orders Tab -->
+        <div class="tab-pane fade show active" id="orders" role="tabpanel">
+            <div class="kanban-board">
+                <!-- Pending Column -->
+                <div class="kanban-column">
+                    <div class="kanban-header text-secondary">
+                        <span><i class="bi bi-hourglass-split me-2"></i>Chờ Chế Biến</span>
+                        <span class="badge bg-secondary rounded-pill">@Model.PendingOrdersCount</span>
+                    </div>
+                    <div id="pending-orders">
+                        @foreach (var order in Model.PendingOrders)
+                        {
+                            <div class="order-card priority-normal" id="order-@order.OrderID">
+                                <div class="order-header">
+                                    <span class="table-badge">@order.TableName</span>
+                                    <span class="order-time"><i class="bi bi-clock me-1"></i>@order.OrderTime.ToString("HH:mm")</span>
+                                </div>
+                                <div class="mb-2 text-muted small">#@order.OrderCode</div>
+                                <ul class="order-items">
+                                    @foreach (var item in order.Items)
+                                    {
+                                        <li class="order-item">
+                                            <div class="d-flex w-100">
+                                                <span class="item-qty">@item.Quantity</span>
+                                                <div class="flex-grow-1">
+                                                    <div class="item-name">
+                                                        @item.DishName
+                                                        <button type="button"
+                                                                class="btn btn-xs btn-outline-secondary ms-1"
+                                                                style="padding:0 6px;font-size:11px;border-radius:999px;"
+                                                                onclick="openOrderItemIngredients(@item.ItemID)">
+                                                            Thành phần
+                                                        </button>
+                                                    </div>
+                                                    @if (!string.IsNullOrEmpty(item.Note))
+                                                    {
+                                                        <span class="item-note">Note: @item.Note</span>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </li>
+                                    }
+                                </ul>
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-primary btn-action" onclick="updateStatus(@order.OrderID, 'PREPARING')">
+                                        <i class="bi bi-play-fill me-1"></i>Bắt đầu nấu
+                                    </button>
+                                    <button class="btn btn-outline-danger btn-action" onclick="openCancelOrderModal(@order.OrderID)">
+                                        <i class="bi bi-x-circle me-1"></i>Hủy đơn
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                        @if (Model.PendingOrdersCount == 0)
+                        {
+                            <div class="text-center text-muted py-5">
+                                <i class="bi bi-check2-circle fs-1 mb-2"></i>
+                                <p>Không có đơn chờ</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Preparing Column -->
+                <div class="kanban-column">
+                    <div class="kanban-header text-primary">
+                        <span><i class="bi bi-fire me-2"></i>Đang Chế Biến</span>
+                        <span class="badge bg-primary rounded-pill">@Model.PreparingOrdersCount</span>
+                    </div>
+                    <div id="preparing-orders">
+                        @foreach (var order in Model.PreparingOrders)
+                        {
+                            <div class="order-card priority-high" id="order-@order.OrderID">
+                                <div class="order-header">
+                                    <span class="table-badge">@order.TableName</span>
+                                    <span class="order-time"><i class="bi bi-clock me-1"></i>@order.OrderTime.ToString("HH:mm")</span>
+                                </div>
+                                <div class="mb-2 text-muted small">#@order.OrderCode</div>
+                                <ul class="order-items">
+                                    @foreach (var item in order.Items)
+                                    {
+                                        <li class="order-item">
+                                            <div class="d-flex w-100">
+                                                <span class="item-qty">@item.Quantity</span>
+                                                <div class="flex-grow-1">
+                                                    <div class="item-name">
+                                                        @item.DishName
+                                                        <button type="button"
+                                                                class="btn btn-xs btn-outline-secondary ms-1"
+                                                                style="padding:0 6px;font-size:11px;border-radius:999px;"
+                                                                onclick="openOrderItemIngredients(@item.ItemID)">
+                                                            Thành phần
+                                                        </button>
+                                                    </div>
+                                                    @if (!string.IsNullOrEmpty(item.Note))
+                                                    {
+                                                        <span class="item-note">Note: @item.Note</span>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </li>
+                                    }
+                                </ul>
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-success btn-action" onclick="updateStatus(@order.OrderID, 'READY')">
+                                        <i class="bi bi-check-lg me-1"></i>Hoàn thành
+                                    </button>
+                                    <button class="btn btn-outline-danger btn-action" onclick="openCancelOrderModal(@order.OrderID)">
+                                        <i class="bi bi-x-circle me-1"></i>Hủy đơn
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Ready Column -->
+                <div class="kanban-column">
+                    <div class="kanban-header text-success">
+                        <span><i class="bi bi-bell me-2"></i>Sẵn Sàng</span>
+                        <span class="badge bg-success rounded-pill">@Model.ReadyOrdersCount</span>
+                    </div>
+                    <div id="ready-orders">
+                        @foreach (var order in Model.ReadyOrders)
+                        {
+                            <div class="order-card" style="border-left-color: var(--success-color);" id="order-@order.OrderID">
+                                <div class="order-header">
+                                    <span class="table-badge bg-success">@order.TableName</span>
+                                    <span class="order-time"><i class="bi bi-clock me-1"></i>@order.OrderTime.ToString("HH:mm")</span>
+                                </div>
+                                <div class="mb-2 text-muted small">#@order.OrderCode</div>
+                                <ul class="order-items">
+                                    @foreach (var item in order.Items)
+                                    {
+                                        <li class="order-item">
+                                            <div class="d-flex w-100">
+                                                <span class="item-qty">@item.Quantity</span>
+                                                <div class="flex-grow-1">
+                                                    <div class="item-name">
+                                                        @item.DishName
+                                                        <button type="button"
+                                                                class="btn btn-xs btn-outline-secondary ms-1"
+                                                                style="padding:0 6px;font-size:11px;border-radius:999px;"
+                                                                onclick="openOrderItemIngredients(@item.ItemID)">
+                                                            Thành phần
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </li>
+                                    }
+                                </ul>
+                                <div class="alert alert-success mt-2 p-2 small text-center">
+                                    <i class="bi bi-bell-fill me-1"></i>Đã báo phục vụ
+                                </div>
+                                <button class="btn btn-outline-danger btn-action mt-2" onclick="openCancelOrderModal(@order.OrderID)">
+                                    <i class="bi bi-x-circle me-1"></i>Hủy đơn
+                                </button>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Tab -->
+        <div class="tab-pane fade" id="menu" role="tabpanel">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="mb-0">Thực đơn hôm nay (@Model.TodayMenu.MenuDate.ToString("dd/MM/yyyy"))</h4>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addDishModal">
+                    <i class="bi bi-plus-lg me-2"></i>Thêm Món Mới
+                </button>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-4 mb-2">
+                    <input type="text" class="form-control" id="dishSearchInput" placeholder="Tìm món theo tên..." oninput="renderMenuGrid()" />
+                </div>
+                <div class="col-md-4 mb-2">
+                    <select class="form-select" id="dishStatusFilter" onchange="renderMenuGrid()">
+                        <option value="ALL">Tất cả trạng thái</option>
+                        <option value="AVAILABLE">Đang bán</option>
+                        <option value="PAUSED">Tạm ngưng bán</option>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-2">
+                    <select class="form-select" id="dishSpecialFilter" onchange="renderMenuGrid()">
+                        <option value="ALL">Tất cả loại</option>
+                        <option value="SPECIAL">Món đặc biệt</option>
+                        <option value="NORMAL">Món thường</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="menu-grid">
+                @foreach (var dish in Model.TodayMenu.Dishes)
+                {
+                    <div class="dish-card"
+                         data-dish-id="@dish.DishID"
+                         data-name="@dish.Name.ToLower()"
+                         data-available="@(dish.Available ? "true" : "false")"
+                         data-special="@(dish.IsDailySpecial ? "true" : "false")">
+                        <img src="@(dish.Image ?? "https://via.placeholder.com/300x200?text=No+Image")" class="dish-img" alt="@dish.Name">
+                        <div class="dish-body">
+                            <h5 class="dish-title" title="@dish.Name">
+                                @dish.Name
+                                @if (dish.IsDailySpecial)
+                                {
+                                    <span class="badge badge-special ms-2">Đặc biệt</span>
+                                }
+                            </h5>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="dish-price">@dish.Price.ToString("N0") đ</span>
+                                <span class="badge bg-light text-dark border">@dish.Unit</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <span class="badge @(dish.Available ? "bg-success" : "bg-secondary")">
+                                    @(dish.Available ? "Đang bán" : "Tạm ngưng bán")
+                                </span>
+                                <div class="btn-group">
+                                    @if (dish.Available)
+                                    {
+                                        <button class="btn btn-sm btn-outline-danger" onclick="setDishAvailability(@dish.DishID, false)">
+                                            <i class="bi bi-pause-circle"></i> Tạm ngưng bán
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-sm btn-outline-success" onclick="setDishAvailability(@dish.DishID, true)">
+                                            <i class="bi bi-play-circle"></i> Bán
+                                        </button>
+                                    }
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="openDishIngredients(@dish.DishID)">
+                                        <i class="bi bi-list-ul"></i> Thành phần
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="mt-2 text-end">
+                                <button class="btn btn-sm btn-outline-primary" onclick="openEditDishModal(@dish.DishID)">
+                                    <i class="bi bi-pencil-square"></i> Sửa
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+@Html.Partial("~/Areas/Staff/Views/Chef/EditDishModal.cshtml")
+
+<!-- Add Dish Modal -->
+<div class="modal fade" id="addDishModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Thêm Món Mới</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addDishForm">
+                    <div class="mb-3">
+                        <label class="form-label">Tên món</label>
+                        <input type="text" class="form-control" name="name" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Giá</label>
+                            <input type="number" class="form-control" name="price" required min="0">
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Đơn vị</label>
+                            <input type="text" class="form-control" name="unit" required placeholder="Dĩa, Tô...">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Danh mục</label>
+                        <select class="form-select" name="categoryId" id="dishCategory" required>
+                            @if (Model.TodayMenu != null && Model.TodayMenu.Dishes.Any())
+                            {
+                                var categoryList = Model.TodayMenu.Dishes
+                                    .Select(d => new { d.CategoryID, d.CategoryName })
+                                    .Distinct()
+                                    .OrderBy(c => c.CategoryName)
+                                    .ToList();
+
+                                foreach (var cat in categoryList)
+                                {
+                                    <option value="@cat.CategoryID">@cat.CategoryName</option>
+                                }
+                            }
+                            else
+                            {
+                                <option value="0">Khác</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mô tả</label>
+                        <textarea class="form-control" name="description" rows="2"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Hình ảnh món ăn</label>
+                        <input type="file" class="form-control" id="dishImageFile" accept="image/*" />
+                        <div class="form-text">Chọn file hình trên máy (jpg, png, gif, webp).</div>
+                        <div class="mt-2">
+                            <img id="dishImagePreview" src="https://placehold.co/120x80?text=Preview" style="max-width: 200px; max-height: 150px; border-radius: 6px; object-fit: cover;" />
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4 form-check">
+                            <input class="form-check-input" type="checkbox" name="available" id="dishAvailable" checked>
+                            <label class="form-check-label" for="dishAvailable">Đang bán</label>
+                        </div>
+                        <div class="col-md-4 form-check">
+                            <input class="form-check-input" type="checkbox" name="isVegetarian" id="isVeg">
+                            <label class="form-check-label" for="isVeg">Món chay</label>
+                        </div>
+                        <div class="col-md-4 form-check">
+                            <input class="form-check-input" type="checkbox" name="isDailySpecial" id="isSpecial">
+                            <label class="form-check-label" for="isSpecial">Món đặc biệt trong ngày</label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" onclick="resetAddDishForm()">Reset</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary" onclick="submitAddDish()">Thêm Món</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal hủy đơn -->
+<div class="modal fade" id="cancelOrderModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Hủy đơn hàng</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="cancelOrderId" />
+                <div class="alert alert-warning small">
+                    Vui lòng nhập lý do hủy đơn. Thông tin này sẽ được lưu lại trong lịch sử đơn hàng.
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Lý do hủy đơn</label>
+                    <textarea id="cancelReason" class="form-control" rows="3" maxlength="500" placeholder="Ví dụ: Khách yêu cầu hủy, món hết nguyên liệu..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-danger" onclick="confirmCancelOrder()">
+                    <i class="bi bi-x-circle me-1"></i>Xác nhận hủy
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Dish Ingredients Modal (Chef) -->
+<div class="modal fade" id="dishIngredientsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    Thành phần món: <span id="dishIngredientsTitle"></span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="ingredientsDishId" />
+
+                <div class="alert alert-info py-2 mb-3">
+                    Quản lý thành phần cho từng phần ăn. Số lượng là lượng nguyên liệu sử dụng cho 1 phần món.
+                </div>
+
+                <div class="table-responsive mb-3">
+                    <table class="table table-sm table-bordered align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 40%">Nguyên liệu</th>
+                                <th style="width: 25%">Số lượng / 1 phần</th>
+                                <th style="width: 20%">Đơn vị</th>
+                                <th style="width: 15%"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="dishIngredientsTableBody">
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">Chưa khai báo thành phần cho món ăn này.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="border-top pt-3">
+                    <h6 class="mb-3">Thêm / cập nhật thành phần</h6>
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-6">
+                            <label class="form-label">Nguyên liệu</label>
+                            <select class="form-select" id="ingredientSelect">
+                                <option value="">-- Chọn nguyên liệu --</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Số lượng / 1 phần</label>
+                            <input type="number" class="form-control" id="ingredientQuantity" min="0" step="0.01" placeholder="0.1">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label d-block">Đơn vị</label>
+                            <span id="ingredientUnitLabel" class="fw-semibold text-muted">--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary" onclick="saveDishIngredient()">Lưu thành phần</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Ingredient Stock Modal -->
+<div class="modal fade" id="ingredientStockModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    Tồn kho nguyên liệu
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info py-2 small">
+                    Thông tin tồn kho hiện tại để bếp cân đối khi nhận đơn. Những nguyên liệu dưới ngưỡng sẽ được tô đỏ.
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-md-6">
+                        <input type="text"
+                               class="form-control"
+                               id="ingredientStockSearch"
+                               placeholder="Tìm kiếm theo tên nguyên liệu..."
+                               oninput="renderIngredientStockTable()" />
+                    </div>
+                    <div class="col-md-6 d-flex align-items-center">
+                        <div class="form-check">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   id="onlyLowStock"
+                                   onchange="renderIngredientStockTable()" />
+                            <label class="form-check-label" for="onlyLowStock">
+                                Chỉ hiện nguyên liệu sắp hết
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Tên nguyên liệu</th>
+                                <th style="width: 20%">Đơn vị</th>
+                                <th style="width: 20%">Tồn hiện tại</th>
+                                <th style="width: 20%">Ngưỡng cảnh báo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ingredientStockTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Order Item Ingredients Modal (per order) -->
+<div class="modal fade" id="orderItemIngredientsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    Thành phần cho đơn: <span id="orderItemDishTitle"></span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="orderItemIdInput" />
+
+                <div class="alert alert-info py-2 mb-3 small">
+                    Điều chỉnh thành phần chỉ áp dụng cho món trong đơn này. Công thức gốc của món ăn không thay đổi.
+                </div>
+
+                <div class="table-responsive mb-3">
+                    <table class="table table-sm table-bordered align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Nguyên liệu</th>
+                                <th style="width: 20%">Số lượng</th>
+                                <th style="width: 15%">Đơn vị</th>
+                                <th style="width: 15%">Bỏ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orderItemIngredientsTableBody">
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">Đang tải...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="small text-muted">
+                    Ví dụ: khách ghi chú "không đường" thì chọn bỏ nguyên liệu đường hoặc đặt số lượng về 0 cho món này.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary" onclick="saveOrderItemIngredients()">Lưu cho đơn này</button>
+            </div>
+        </div>
+    </div>
+</div>
+@section scripts {
+    <script>
+        var chefMenu = @Html.Raw(ViewBag.ChefMenuJson ?? "[]");
+        var chefIngredients = @Html.Raw(ViewBag.ChefIngredientsJson ?? "[]");
+        var currentIngredientsDishId = null;
+        var currentOrderItemId = null;
+
+        function updateStatus(orderId, status) {
+            if (!confirm('Xác nhận chuyển trạng thái đơn hàng?')) return;
+
+            $.post('@Url.Action("UpdateOrderStatus", "Chef")', {
+                orderId: orderId,
+                statusCode: status
+            })
+            .done(function(res) {
+                if (res.success) {
+                    // Reload to update UI
+                    window.location.reload();
+                } else {
+                    alert(res.message);
+                }
+            })
+            .fail(function() {
+                alert('Có lỗi xảy ra khi kết nối server');
+            });
+        }
+
+        // ===== Hủy đơn từ bếp =====
+        function openCancelOrderModal(orderId) {
+            document.getElementById('cancelOrderId').value = orderId;
+            document.getElementById('cancelReason').value = '';
+
+            var modal = new bootstrap.Modal(document.getElementById('cancelOrderModal'));
+            modal.show();
+        }
+
+        function confirmCancelOrder() {
+            var orderId = parseInt(document.getElementById('cancelOrderId').value);
+            var reason = (document.getElementById('cancelReason').value || '').trim();
+
+            if (!orderId || orderId <= 0) {
+                alert('Đơn hàng không hợp lệ.');
+                return;
+            }
+            if (!reason) {
+                alert('Vui lòng nhập lý do hủy đơn.');
+                return;
+            }
+
+            if (!confirm('Bạn chắc chắn muốn hủy đơn này?')) {
+                return;
+            }
+
+            $.post('@Url.Action("CancelOrder", "Chef", new { area = "Staff" })', {
+                orderId: orderId,
+                reason: reason
+            })
+                .done(function (res) {
+                    if (res && res.success) {
+                        alert(res.message || 'Đã hủy đơn hàng.');
+                        window.location.reload();
+                    } else {
+                        alert(res && res.message ? res.message : 'Không thể hủy đơn hàng.');
+                    }
+                })
+                .fail(function () {
+                    alert('Không kết nối được đến máy chủ.');
+                });
+        }
+
+        function setDishAvailability(dishId, isAvailable) {
+            var url = isAvailable
+                ? '@Url.Action("ShowDish", "Chef")'
+                : '@Url.Action("HideDish", "Chef")';
+
+            var confirmMessage = isAvailable
+                ? 'Bạn có chắc muốn mở bán lại món này?'
+                : 'Bạn có chắc muốn tạm ngưng bán món này?';
+
+            if (!confirm(confirmMessage)) return;
+
+            $.post(url, { dishId: dishId })
+                .done(function (res) {
+                    if (res.success) {
+                        alert(res.message);
+                        window.location.reload();
+                    } else {
+                        alert(res.message);
+                    }
+                });
+        }
+
+        function submitAddDish() {
+            var formData = new FormData(document.getElementById('addDishForm'));
+            var data = Object.fromEntries(formData.entries());
+
+            // ===== Client-side validation =====
+            var name = (data.name || '').trim();
+            var priceText = (data.price || '').trim();
+            var unit = (data.unit || '').trim();
+            var categoryId = parseInt(data.categoryId || '0');
+
+            if (!name) {
+                alert('Vui lòng nhập tên món ăn.');
+                return;
+            }
+
+            if (!priceText) {
+                alert('Vui lòng nhập giá món ăn.');
+                return;
+            }
+
+            if (isNaN(parseFloat(priceText))) {
+                alert('Giá món ăn phải là số và không được chứa chữ.');
+                return;
+            }
+
+            if (!unit) {
+                alert('Vui lòng nhập đơn vị (ví dụ: Dĩa, Tô...).');
+                return;
+            }
+
+            if (!categoryId || categoryId <= 0) {
+                alert('Vui lòng chọn danh mục hợp lệ.');
+                return;
+            }
+
+            // Convert checkboxes
+            data.isVegetarian = document.getElementById('isVeg').checked;
+            data.isDailySpecial = document.getElementById('isSpecial').checked;
+            data.available = document.getElementById('dishAvailable').checked;
+
+            // Xử lý upload hình: đọc file thành base64 và gửi chuỗi (đơn giản)
+            var fileInput = document.getElementById('dishImageFile');
+            if (fileInput.files && fileInput.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    data.image = e.target.result;
+                    postDishData(data);
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                postDishData(data);
+            }
+        }
+
+        function postDishData(data) {
+            $.post('@Url.Action("AddDish", "Chef")', data)
+                .done(function (res) {
+                    if (res.success) {
+                        var msg = res.message || ('Đã thêm món "' + (data.name || '') + '" vào menu hôm nay.');
+                        alert(msg);
+                        window.location.reload();
+                    } else {
+                        alert(res.message);
+                    }
+                });
+        }
+
+        // Preview dish image in Add Dish modal
+        document.getElementById('dishImageFile')?.addEventListener('change', function (e) {
+            var input = e.target;
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (ev) {
+                    var img = document.getElementById('dishImagePreview');
+                    if (img) img.src = ev.target.result;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        });
+
+        function handleLogout() {
+            if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
+                window.location.href = '@Url.Action("LogOut", "Account", new { area = "Staff" })';
+            }
+        }
+
+        function resetAddDishForm() {
+            var form = document.getElementById('addDishForm');
+            if (!form) return;
+            form.reset();
+            var img = document.getElementById('dishImagePreview');
+            if (img) {
+                img.src = 'https://placehold.co/120x80?text=Preview';
+            }
+        }
+
+        function openEditDishModal(dishId) {
+            var dish = (chefMenu || []).find(function (d) { return d.id === dishId; });
+            if (!dish) {
+                alert('Không tìm thấy thông tin món ăn.');
+                return;
+            }
+
+            document.getElementById('editDishId').value = dish.id;
+            document.getElementById('editName').value = dish.name || '';
+            document.getElementById('editPrice').value = dish.price || 0;
+            document.getElementById('editUnit').value = dish.unit || '';
+            document.getElementById('editCategoryName').value = dish.categoryName || '';
+            document.getElementById('editDescription').value = dish.description || '';
+            document.getElementById('editIsVegetarian').checked = !!dish.isVegetarian;
+            document.getElementById('editIsSpecial').checked = !!dish.isDailySpecial;
+
+            var img = document.getElementById('editDishImagePreview');
+            img.src = dish.image || 'https://placehold.co/120x80?text=Preview';
+
+            var modal = new bootstrap.Modal(document.getElementById('editDishModal'));
+            modal.show();
+        }
+
+        function submitEditDish() {
+            var data = {
+                dishId: parseInt(document.getElementById('editDishId').value),
+                name: document.getElementById('editName').value.trim(),
+                price: document.getElementById('editPrice').value.trim(),
+                unit: document.getElementById('editUnit').value.trim(),
+                description: document.getElementById('editDescription').value.trim(),
+                isVegetarian: document.getElementById('editIsVegetarian').checked,
+                isDailySpecial: document.getElementById('editIsSpecial').checked
+            };
+
+            if (!data.name) {
+                alert('Vui lòng nhập tên món ăn.');
+                return;
+            }
+            if (!data.price) {
+                alert('Vui lòng nhập giá món ăn.');
+                return;
+            }
+            if (isNaN(parseFloat(data.price))) {
+                alert('Giá món ăn phải là số và không được chứa chữ.');
+                return;
+            }
+            if (!data.unit) {
+                alert('Vui lòng nhập đơn vị (ví dụ: Dĩa, Tô...).');
+                return;
+            }
+
+            var fileInput = document.getElementById('editDishImageFile');
+            if (fileInput.files && fileInput.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    data.image = e.target.result;
+                    postEditDishData(data);
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                postEditDishData(data);
+            }
+        }
+
+        function postEditDishData(data) {
+            $.post('@Url.Action("EditDish", "Chef")', data)
+                .done(function (res) {
+                    if (res.success) {
+                        alert(res.message || 'Đã cập nhật thông tin món ăn.');
+                        window.location.reload();
+                    } else {
+                        alert(res.message);
+                    }
+                });
+        }
+
+        function renderMenuGrid() {
+            var search = (document.getElementById('dishSearchInput').value || '').toLowerCase();
+            var statusFilter = document.getElementById('dishStatusFilter').value;
+            var specialFilter = document.getElementById('dishSpecialFilter').value;
+
+            document.querySelectorAll('.menu-grid .dish-card').forEach(function (card) {
+                var name = (card.getAttribute('data-name') || '').toLowerCase();
+                var available = card.getAttribute('data-available') === 'true';
+                var isSpecial = card.getAttribute('data-special') === 'true';
+
+                var show = true;
+
+                if (search && name.indexOf(search) === -1) show = false;
+
+                if (statusFilter === 'AVAILABLE' && !available) show = false;
+                if (statusFilter === 'PAUSED' && available) show = false;
+
+                if (specialFilter === 'SPECIAL' && !isSpecial) show = false;
+                if (specialFilter === 'NORMAL' && isSpecial) show = false;
+
+                card.style.display = show ? '' : 'none';
+            });
+        }
+
+        // Gọi khi tải xong để đảm bảo filter áp dụng
+        document.addEventListener('DOMContentLoaded', function () {
+            renderMenuGrid();
+
+            // Khởi tạo danh sách nguyên liệu cho modal thành phần
+            var ingredientSelect = document.getElementById('ingredientSelect');
+            if (ingredientSelect && Array.isArray(chefIngredients)) {
+                chefIngredients.forEach(function (ing) {
+                    var opt = document.createElement('option');
+                    opt.value = ing.id;
+                    var stockText = typeof ing.stock === 'number' ? (' (còn: ' + ing.stock + ' ' + (ing.unit || '') + ')') : '';
+                    opt.textContent = ing.name + stockText;
+                    ingredientSelect.appendChild(opt);
+                });
+
+                ingredientSelect.addEventListener('change', function () {
+                    var selectedId = parseInt(this.value);
+                    var ing = chefIngredients.find(function (i) { return i.id === selectedId; });
+                    var label = document.getElementById('ingredientUnitLabel');
+                    if (ing) {
+                        var stockText = typeof ing.stock === 'number' ? (' - tồn: ' + ing.stock + ' ' + (ing.unit || '')) : '';
+                        label.textContent = (ing.unit || '--') + stockText;
+                    } else {
+                        label.textContent = '--';
+                    }
+                });
+            }
+        });
+
+        // ====== Quản lý thành phần món ăn (Chef) ======
+        function openDishIngredients(dishId) {
+            var dish = (chefMenu || []).find(function (d) { return d.id === dishId; });
+            if (!dish) {
+                alert('Không tìm thấy thông tin món ăn.');
+                return;
+            }
+
+            currentIngredientsDishId = dishId;
+            document.getElementById('ingredientsDishId').value = dishId;
+            document.getElementById('dishIngredientsTitle').textContent = dish.name;
+
+            // Reset form nhập
+            var qtyInput = document.getElementById('ingredientQuantity');
+            if (qtyInput) qtyInput.value = '';
+            var select = document.getElementById('ingredientSelect');
+            if (select) select.value = '';
+            document.getElementById('ingredientUnitLabel').textContent = '--';
+
+            // Tải danh sách thành phần hiện tại
+            $.get('@Url.Action("GetDishIngredients", "Chef", new { area = "Staff" })', { dishId: dishId })
+                .done(function (res) {
+                    if (res && res.success) {
+                        renderDishIngredientsTable(res.items || []);
+                    } else {
+                        alert(res && res.message ? res.message : 'Không tải được danh sách thành phần.');
+                    }
+                })
+                .fail(function () {
+                    alert('Không kết nối được đến máy chủ.');
+                });
+
+            var modal = new bootstrap.Modal(document.getElementById('dishIngredientsModal'));
+            modal.show();
+        }
+
+        function renderDishIngredientsTable(items) {
+            var tbody = document.getElementById('dishIngredientsTableBody');
+            if (!tbody) return;
+
+            tbody.innerHTML = '';
+
+            if (!items || !items.length) {
+                var tr = document.createElement('tr');
+                var td = document.createElement('td');
+                td.colSpan = 4;
+                td.className = 'text-center text-muted';
+                td.textContent = 'Chưa khai báo thành phần cho món ăn này.';
+                tr.appendChild(td);
+                tbody.appendChild(tr);
+                return;
+            }
+
+            items.forEach(function (item) {
+                var tr = document.createElement('tr');
+
+                var tdName = document.createElement('td');
+                tdName.textContent = item.ingredientName;
+                tr.appendChild(tdName);
+
+                var tdQty = document.createElement('td');
+                tdQty.textContent = item.quantity;
+                tr.appendChild(tdQty);
+
+                var tdUnit = document.createElement('td');
+                tdUnit.textContent = item.unit;
+                tr.appendChild(tdUnit);
+
+                var tdActions = document.createElement('td');
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'btn btn-sm btn-outline-danger';
+                btn.textContent = 'Xóa';
+                btn.onclick = function () { removeDishIngredient(item.id); };
+                tdActions.appendChild(btn);
+                tr.appendChild(tdActions);
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        function saveDishIngredient() {
+            var dishId = currentIngredientsDishId || parseInt(document.getElementById('ingredientsDishId').value);
+            var ingredientId = parseInt(document.getElementById('ingredientSelect').value || '0');
+            var quantityText = (document.getElementById('ingredientQuantity').value || '').trim();
+
+            if (!dishId || dishId <= 0) {
+                alert('Món ăn không hợp lệ.');
+                return;
+            }
+            if (!ingredientId || ingredientId <= 0) {
+                alert('Vui lòng chọn nguyên liệu.');
+                return;
+            }
+            if (!quantityText) {
+                alert('Vui lòng nhập số lượng mỗi phần.');
+                return;
+            }
+            var quantity = parseFloat(quantityText.replace(',', '.'));
+            if (isNaN(quantity) || quantity <= 0) {
+                alert('Số lượng mỗi phần phải là số lớn hơn 0.');
+                return;
+            }
+
+            $.post('@Url.Action("AddDishIngredient", "Chef", new { area = "Staff" })', {
+                dishId: dishId,
+                ingredientId: ingredientId,
+                quantityPerDish: quantity
+            })
+                .done(function (res) {
+                    if (res && res.success) {
+                        // Reload danh sách thành phần
+                        $.get('@Url.Action("GetDishIngredients", "Chef")', { dishId: dishId })
+                            .done(function (r) {
+                                if (r && r.success) {
+                                    renderDishIngredientsTable(r.items || []);
+                                }
+                            });
+                        alert(res.message || 'Đã lưu thành phần món ăn.');
+                    } else {
+                        alert(res && res.message ? res.message : 'Không lưu được thành phần.');
+                    }
+                })
+                .fail(function (xhr, status, error) {
+                    console.error('Lỗi AddDishIngredient', status, error, xhr && xhr.responseText);
+                    alert('Không kết nối được đến máy chủ (AddDishIngredient).');
+                });
+        }
+
+        function removeDishIngredient(id) {
+            if (!confirm('Bạn có chắc chắn muốn xóa thành phần này khỏi món ăn?')) {
+                return;
+            }
+
+            $.post('@Url.Action("RemoveDishIngredient", "Chef", new { area = "Staff" })', { id: id })
+                .done(function (res) {
+                    if (res && res.success) {
+                        if (currentIngredientsDishId) {
+                            $.get('@Url.Action("GetDishIngredients", "Chef")', { dishId: currentIngredientsDishId })
+                                .done(function (r) {
+                                    if (r && r.success) {
+                                        renderDishIngredientsTable(r.items || []);
+                                    }
+                                });
+                        }
+                    } else {
+                        alert(res && res.message ? res.message : 'Không xóa được thành phần.');
+                    }
+                })
+                .fail(function (xhr, status, error) {
+                    console.error('Lỗi RemoveDishIngredient', status, error, xhr && xhr.responseText);
+                    alert('Không kết nối được đến máy chủ (RemoveDishIngredient).');
+                });
+        }
+
+        // ===== Thành phần cho từng món trong đơn (OrderItem) =====
+        function openOrderItemIngredients(orderItemId) {
+            currentOrderItemId = orderItemId;
+            document.getElementById('orderItemIdInput').value = orderItemId;
+
+            var tbody = document.getElementById('orderItemIngredientsTableBody');
+            if (tbody) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">Đang tải...</td></tr>';
+            }
+
+            $.get('@Url.Action("GetOrderItemIngredients", "Chef", new { area = "Staff" })', { orderItemId: orderItemId })
+                .done(function (res) {
+                    if (res && res.success) {
+                        document.getElementById('orderItemDishTitle').textContent = res.dishName || '';
+                        renderOrderItemIngredientsTable(res.items || []);
+                    } else {
+                        alert(res && res.message ? res.message : 'Không tải được thành phần cho đơn này.');
+                    }
+                })
+                .fail(function () {
+                    alert('Không kết nối được đến máy chủ.');
+                });
+
+            var modal = new bootstrap.Modal(document.getElementById('orderItemIngredientsModal'));
+            modal.show();
+        }
+
+        function renderOrderItemIngredientsTable(items) {
+            var tbody = document.getElementById('orderItemIngredientsTableBody');
+            if (!tbody) return;
+
+            tbody.innerHTML = '';
+
+            if (!items || !items.length) {
+                var tr = document.createElement('tr');
+                var td = document.createElement('td');
+                td.colSpan = 4;
+                td.className = 'text-center text-muted';
+                td.textContent = 'Chưa có thành phần nào.';
+                tr.appendChild(td);
+                tbody.appendChild(tr);
+                return;
+            }
+
+            items.forEach(function (item, index) {
+                var tr = document.createElement('tr');
+                tr.setAttribute('data-ingredient-id', item.ingredientId);
+
+                var tdName = document.createElement('td');
+                tdName.textContent = item.ingredientName || ('Nguyên liệu #' + item.ingredientId);
+                tr.appendChild(tdName);
+
+                var tdQty = document.createElement('td');
+                var inputQty = document.createElement('input');
+                inputQty.type = 'number';
+                inputQty.className = 'form-control form-control-sm';
+                inputQty.min = '0';
+                inputQty.step = '0.01';
+                inputQty.value = item.quantity != null ? item.quantity : 0;
+                tdQty.appendChild(inputQty);
+                tr.appendChild(tdQty);
+
+                var tdUnit = document.createElement('td');
+                var unitText = item.unit || '';
+                var ingInfo = chefIngredients.find(function (i) { return i.id === item.ingredientId; });
+                if (ingInfo && typeof ingInfo.stock === 'number') {
+                    unitText += ' (tồn: ' + ingInfo.stock + ' ' + (ingInfo.unit || '') + ')';
+                }
+                tdUnit.textContent = unitText;
+                tr.appendChild(tdUnit);
+
+                var tdRemove = document.createElement('td');
+                var chk = document.createElement('input');
+                chk.type = 'checkbox';
+                chk.className = 'form-check-input';
+                chk.checked = !!item.isRemoved;
+                tdRemove.appendChild(chk);
+                tr.appendChild(tdRemove);
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        function saveOrderItemIngredients() {
+            var orderItemId = currentOrderItemId || parseInt(document.getElementById('orderItemIdInput').value);
+            if (!orderItemId || orderItemId <= 0) {
+                alert('Món trong đơn không hợp lệ.');
+                return;
+            }
+
+            var tbody = document.getElementById('orderItemIngredientsTableBody');
+            if (!tbody) return;
+
+            var rows = tbody.querySelectorAll('tr[data-ingredient-id]');
+            if (!rows.length) {
+                alert('Danh sách thành phần không hợp lệ.');
+                return;
+            }
+
+            var items = [];
+            rows.forEach(function (tr) {
+                var ingredientId = parseInt(tr.getAttribute('data-ingredient-id') || '0');
+                if (!ingredientId) return;
+
+                var qtyInput = tr.querySelector('input[type="number"]');
+                var removeChk = tr.querySelector('input[type="checkbox"]');
+                var qty = qtyInput ? parseFloat(qtyInput.value.replace(',', '.')) : 0;
+                if (isNaN(qty) || qty < 0) {
+                    qty = 0;
+                }
+
+                items.push({
+                    IngredientId: ingredientId,
+                    Quantity: qty,
+                    IsRemoved: removeChk ? removeChk.checked : false
+                });
+            });
+
+            $.ajax({
+                url: '@Url.Action("SaveOrderItemIngredients", "Chef", new { area = "Staff" })',
+                type: 'POST',
+                data: {
+                    orderItemId: orderItemId,
+                    itemsJson: JSON.stringify(items)
+                }
+            })
+                .done(function (res) {
+                    if (res && res.success) {
+                        alert(res.message || 'Đã lưu thành phần cho đơn này.');
+                        var modalEl = document.getElementById('orderItemIngredientsModal');
+                        var modal = bootstrap.Modal.getInstance(modalEl);
+                        if (modal) modal.hide();
+                    } else {
+                        alert(res && res.message ? res.message : 'Không lưu được thành phần.');
+                    }
+                })
+                .fail(function () {
+                    alert('Không kết nối được đến máy chủ.');
+                });
+        }
+
+        // ===== Xem tồn kho nguyên liệu =====
+        function openIngredientStockModal() {
+            // Reset bộ lọc
+            var searchInput = document.getElementById('ingredientStockSearch');
+            var chkLow = document.getElementById('onlyLowStock');
+            if (searchInput) searchInput.value = '';
+            if (chkLow) chkLow.checked = false;
+
+            renderIngredientStockTable();
+
+            var modal = new bootstrap.Modal(document.getElementById('ingredientStockModal'));
+            modal.show();
+        }
+
+        function renderIngredientStockTable() {
+            var tbody = document.getElementById('ingredientStockTableBody');
+            if (!tbody) return;
+
+            tbody.innerHTML = '';
+
+            if (!Array.isArray(chefIngredients) || !chefIngredients.length) {
+                var tr = document.createElement('tr');
+                var td = document.createElement('td');
+                td.colSpan = 4;
+                td.className = 'text-center text-muted';
+                td.textContent = 'Chưa có dữ liệu nguyên liệu.';
+                tr.appendChild(td);
+                tbody.appendChild(tr);
+                return;
+            }
+
+            var search = (document.getElementById('ingredientStockSearch')?.value || '').toLowerCase();
+            var onlyLow = document.getElementById('onlyLowStock')?.checked === true;
+
+            var filtered = chefIngredients.filter(function (ing) {
+                var nameMatch = !search || (ing.name || '').toLowerCase().indexOf(search) !== -1;
+                var stockVal = typeof ing.stock === 'number' ? ing.stock : 0;
+                var reorderVal = typeof ing.reorderLevel === 'number' ? ing.reorderLevel : 0;
+                var isLow = reorderVal > 0 && stockVal <= reorderVal;
+                var lowMatch = !onlyLow || isLow;
+                return nameMatch && lowMatch;
+            });
+
+            if (!filtered.length) {
+                var trEmpty = document.createElement('tr');
+                var tdEmpty = document.createElement('td');
+                tdEmpty.colSpan = 4;
+                tdEmpty.className = 'text-center text-muted';
+                tdEmpty.textContent = 'Không tìm thấy nguyên liệu phù hợp.';
+                trEmpty.appendChild(tdEmpty);
+                tbody.appendChild(trEmpty);
+                return;
+            }
+
+            filtered.forEach(function (ing) {
+                var tr = document.createElement('tr');
+
+                var tdName = document.createElement('td');
+                tdName.textContent = ing.name || '';
+                tr.appendChild(tdName);
+
+                var tdUnit = document.createElement('td');
+                tdUnit.textContent = ing.unit || '';
+                tr.appendChild(tdUnit);
+
+                var stockVal = typeof ing.stock === 'number' ? ing.stock : 0;
+                var tdStock = document.createElement('td');
+                tdStock.textContent = stockVal + (ing.unit ? ' ' + ing.unit : '');
+                tr.appendChild(tdStock);
+
+                var reorderVal = typeof ing.reorderLevel === 'number' ? ing.reorderLevel : 0;
+                var tdReorder = document.createElement('td');
+                tdReorder.textContent = reorderVal + (ing.unit ? ' ' + ing.unit : '');
+                tr.appendChild(tdReorder);
+
+                if (reorderVal > 0 && stockVal <= reorderVal) {
+                    tr.classList.add('table-danger');
+                }
+
+                tbody.appendChild(tr);
+            });
+        }
+    </script>
+}

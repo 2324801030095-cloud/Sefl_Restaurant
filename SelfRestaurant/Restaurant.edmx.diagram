@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="14655c7bcb6e4e36978905acfd66e643" Name="Diagram1" ZoomLevel="53">
+        <EntityTypeShape EntityType="RESTAURANTModel.Bills" Width="1.5" PointX="8.25" PointY="7.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="RESTAURANTModel.Branches" Width="1.5" PointX="1.5" PointY="2.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="RESTAURANTModel.Categories" Width="1.5" PointX="6.75" PointY="20.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="RESTAURANTModel.CategoryDish" Width="1.5" PointX="14.25" PointY="20.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="RESTAURANTModel.Customers" Width="1.5" PointX="0.75" PointY="6.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="RESTAURANTModel.DiningTables" Width="1.5" PointX="3.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="RESTAURANTModel.Dishes" Width="1.5" PointX="9" PointY="19.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="RESTAURANTModel.EmployeeRoles" Width="1.5" PointX="3.75" PointY="15.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="RESTAURANTModel.Employees" Width="1.5" PointX="6" PointY="14.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="RESTAURANTModel.LoyaltyCards" Width="1.5" PointX="3" PointY="7.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="RESTAURANTModel.MenuCategory" Width="1.5" PointX="12" PointY="20.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="RESTAURANTModel.Menus" Width="1.5" PointX="9.75" PointY="15.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="RESTAURANTModel.OrderItems" Width="1.5" PointX="11.25" PointY="7.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="RESTAURANTModel.Orders" Width="1.5" PointX="6" PointY="6.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="RESTAURANTModel.OrderStatus" Width="1.5" PointX="3.75" PointY="11.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="RESTAURANTModel.PaymentMethod" Width="1.5" PointX="6" PointY="2.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="RESTAURANTModel.Payments" Width="1.5" PointX="8.25" PointY="3.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="RESTAURANTModel.PaymentStatus" Width="1.5" PointX="6" PointY="12" IsExpanded="true" />
+        <EntityTypeShape EntityType="RESTAURANTModel.Reports" Width="1.5" PointX="10.75" PointY="1.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="RESTAURANTModel.Restaurants" Width="1.5" PointX="1.5" PointY="11.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="RESTAURANTModel.TableStatus" Width="1.5" PointX="1.5" PointY="15.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="RESTAURANTModel.ActiveOrders" Width="1.5" PointX="8.75" PointY="11.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="RESTAURANTModel.BranchRevenue" Width="1.5" PointX="10.75" PointY="4.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="RESTAURANTModel.CustomerLoyalty" Width="1.5" PointX="10.75" PointY="11.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="RESTAURANTModel.DishDetails" Width="1.5" PointX="12.75" PointY="1.375" IsExpanded="true" />
+        <AssociationConnector Association="RESTAURANTModel.FK__Bills__CashierID__2DE6D218" ManuallyRouted="false" />
+        <AssociationConnector Association="RESTAURANTModel.FK__Bills__OrderID__2CF2ADDF" ManuallyRouted="false" />
+        <AssociationConnector Association="RESTAURANTModel.FK__Branches__Restau__5FB337D6" ManuallyRouted="false" />
+        <AssociationConnector Association="RESTAURANTModel.FK__DiningTab__Branc__656C112C" ManuallyRouted="false" />
+        <AssociationConnector Association="RESTAURANTModel.FK__Employees__Branc__778AC167" ManuallyRouted="false" />
+        <AssociationConnector Association="RESTAURANTModel.FK__Menus__BranchID__0C85DE4D" ManuallyRouted="false" />
+        <AssociationConnector Association="RESTAURANTModel.FK__Dishes__Category__06CD04F7" ManuallyRouted="false" />
+        <AssociationConnector Association="RESTAURANTModel.FK__MenuCateg__Categ__14270015" ManuallyRouted="false" />
+        <AssociationConnector Association="RESTAURANTModel.FK__CategoryD__DishI__1BC821DD" ManuallyRouted="false" />
+        <AssociationConnector Association="RESTAURANTModel.FK__CategoryD__MenuC__1AD3FDA4" ManuallyRouted="false" />
+        <AssociationConnector Association="RESTAURANTModel.FK__LoyaltyCa__Custo__70DDC3D8" ManuallyRouted="false" />
+        <AssociationConnector Association="RESTAURANTModel.FK__Orders__Customer__22751F6C" ManuallyRouted="false" />
+        <AssociationConnector Association="RESTAURANTModel.FK__Payments__Custom__32AB8735" ManuallyRouted="false" />
+        <AssociationConnector Association="RESTAURANTModel.FK__DiningTab__Statu__66603565" ManuallyRouted="false" />
+        <AssociationConnector Association="RESTAURANTModel.FK__Orders__TableID__2180FB33" ManuallyRouted="false" />
+        <AssociationConnector Association="RESTAURANTModel.FK__OrderItem__DishI__282DF8C2" ManuallyRouted="false" />
+        <AssociationConnector Association="RESTAURANTModel.FK__Employees__RoleI__787EE5A0" ManuallyRouted="false" />
+        <AssociationConnector Association="RESTAURANTModel.FK__MenuCateg__MenuI__1332DBDC" ManuallyRouted="false" />
+        <AssociationConnector Association="RESTAURANTModel.FK__OrderItem__Order__2739D489" ManuallyRouted="false" />
+        <AssociationConnector Association="RESTAURANTModel.FK__Orders__StatusID__236943A5" ManuallyRouted="false" />
+        <AssociationConnector Association="RESTAURANTModel.FK__Payments__OrderI__31B762FC" ManuallyRouted="false" />
+        <AssociationConnector Association="RESTAURANTModel.FK__Payments__Method__339FAB6E" ManuallyRouted="false" />
+        <AssociationConnector Association="RESTAURANTModel.FK__Payments__Status__3493CFA7" ManuallyRouted="false" />
+        <EntityTypeShape EntityType="RESTAURANTModel.TableNumbers" Width="1.5" PointX="13.375" PointY="4.75" />
+        <EntityTypeShape EntityType="RESTAURANTModel.PasswordResetTokens" Width="1.5" PointX="3" PointY="19" />
+        <AssociationConnector Association="RESTAURANTModel.FK_Bills_Customers" />
+        <AssociationConnector Association="RESTAURANTModel.FK_Bills_Employees" />
+        <AssociationConnector Association="RESTAURANTModel.FK__PasswordR__Custo__2FCF1A8A" />
+        <AssociationConnector Association="RESTAURANTModel.FK_Orders_Cashier" />
+        <EntityTypeShape EntityType="RESTAURANTModel.DishIngredients" Width="1.5" PointX="11.25" PointY="24.625" />
+        <EntityTypeShape EntityType="RESTAURANTModel.Ingredients" Width="1.5" PointX="9" PointY="25.625" />
+        <AssociationConnector Association="RESTAURANTModel.FK_DishIngredients_Dishes" />
+        <AssociationConnector Association="RESTAURANTModel.FK_DishIngredients_Ingredients" />
+        <EntityTypeShape EntityType="RESTAURANTModel.OrderItemIngredients" Width="1.5" PointX="13.5" PointY="16.375" />
+        <AssociationConnector Association="RESTAURANTModel.FK_OrderItemIngredients_Ingredients" />
+        <AssociationConnector Association="RESTAURANTModel.FK_OrderItemIngredients_OrderItems" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

@@ -1,0 +1,76 @@
+﻿@model SelfRestaurant.DiningTables
+@{
+    ViewBag.Title = "Cập nhật bàn & mã QR";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-4">
+    <div class="row g-3">
+        <div class="col-lg-3">
+            @Html.Partial("~/Areas/Admin/Views/Shared/_AdminSidebar.cshtml")
+        </div>
+        <div class="col-lg-9">
+            <h2 class="mb-3">Cập nhật bàn @Model.TableID</h2>
+
+            @using (Html.BeginForm())
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(m => m.TableID)
+
+                <div class="mb-3">
+                    <label class="form-label">Chi nhánh</label>
+                    <input type="text" class="form-control" value="@ViewBag.BranchName" disabled />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Số ghế</label>
+                    @Html.TextBoxFor(m => m.NumberOfSeats, new { @class = "form-control", type = "number", min = "1" })
+                    @Html.ValidationMessageFor(m => m.NumberOfSeats, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Mã QR (hiển thị trên bàn)</label>
+                    @Html.TextBoxFor(m => m.QRCode, new { @class = "form-control", placeholder = "Ví dụ: QR-Q1-B01" })
+                    <small class="text-muted">Chuỗi này sẽ được dùng trong QR code để khách truy cập trực tiếp vào menu.</small>
+                </div>
+
+                var qrCode = Model.QRCode ?? "";
+                var qrUrl = string.IsNullOrWhiteSpace(qrCode)
+                    ? ""
+                    : Url.Action("FromQr", "Menu", new { area = "", code = qrCode }, Request.Url.Scheme);
+
+                <div class="mb-3">
+                    <label class="form-label">URL cho mã QR</label>
+                    @if (string.IsNullOrWhiteSpace(qrUrl))
+                    {
+                        <div class="form-text text-muted">
+                            Nhập mã QR để hệ thống tạo đường dẫn. Sau đó, dùng đường dẫn này để sinh mã QR.
+                        </div>
+                    }
+                    else
+                    {
+                        <code class="small d-block text-wrap">@qrUrl</code>
+                        <div class="form-text text-muted">
+                            Sao chép đường dẫn này để tạo hình ảnh QR cho bàn.
+                        </div>
+                    }
+                </div>
+
+                <div class="mb-3 form-check">
+                    <label class="form-check-label">
+                        @Html.CheckBox("IsActive", Model.IsActive ?? false) Bàn đang sử dụng
+                    </label>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Quay lại danh sách
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i>Lưu thay đổi
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
